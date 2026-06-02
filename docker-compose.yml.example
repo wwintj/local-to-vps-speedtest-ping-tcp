@@ -1,0 +1,33 @@
+# Example only. The interactive install.sh uses docker run for better Unraid compatibility.
+services:
+  local-to-vps-speedtest-ping-tcp:
+    build: .
+    image: local-to-vps-speedtest-ping-tcp:latest
+    container_name: local-to-vps-speedtest-ping-tcp
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+    cap_add:
+      - NET_RAW
+    networks:
+      br0:
+        ipv4_address: 192.168.8.210
+    environment:
+      - TZ=Asia/Shanghai
+      - HTTP_PROXY=
+      - HTTPS_PROXY=
+      - ALL_PROXY=
+      - http_proxy=
+      - https_proxy=
+      - all_proxy=
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+networks:
+  br0:
+    external: true
+    name: br0
